@@ -1,3 +1,5 @@
+import type { StaticImageData } from "next/image";
+
 export type Education = {
   title: string;
   grade: string;
@@ -52,19 +54,13 @@ export type Project = {
   description: string;
   bullets?: string[];
   tech: string[];
-  photo?: ProjectPhoto;
+  // Import the image file: the build reads its width and height, so the page can
+  // reserve the photo's space before it loads and nothing shifts mid-scroll.
+  photo?: StaticImageData;
   video?: string;
   embed?: string;
   repo?: string;
   about?: string;
-};
-
-// The intrinsic pixel size lets the browser reserve the photo's space before it
-// loads, so lazy loading cannot shift the page (for example mid-scroll).
-export type ProjectPhoto = {
-  src: string;
-  width: number;
-  height: number;
 };
 
 export type TechCategory = {

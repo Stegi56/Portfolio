@@ -1,4 +1,5 @@
 import type { Education, Certification, Experience, Project, TechCategory } from "../typeDefs/profile";
+import faceMaskDetectionPhoto from "../assets/projects/face-mask-detection.png";
 
 export const profile = {
   brand: "STEGI56",
@@ -78,19 +79,20 @@ export const profile = {
     {
       company: "CGI",
       logo: "logos/CGI_2.png",
-      role: "Consultant Software Engineer — Level 3",
+      role: "Consultant Software Engineer — L3",
       start: "Jul 2025",
       end: "Present",
+      // Newest first, shown top to bottom.
       promotions: [
         {
-          from: "Level 1",
-          to: "Level 2",
-          date: "Sep 2026",
+          from: "L2",
+          to: "L3",
+          date: "Dec 2026",
         },
         {
-          from: "Level 2",
-          to: "Level 3",
-          date: "Dec 2026",
+          from: "L1",
+          to: "L2",
+          date: "Sep 2026",
         },
       ],
       bullets: [
@@ -150,7 +152,7 @@ export const profile = {
     {
       name: "Face Mask Detector",
       description: "Built an OpenCV computer vision pipeline to select faces and highlight incorrect face mask usage.",
-      photo: { src: "demos/mask detection.png", width: 3069, height: 1732 },
+      photo: faceMaskDetectionPhoto,
       repo: "https://github.com/Stegi56/Face-Covering-Detection",
       tech: ["OpenCV", "Python", "Machine Learning", "Computer Vision", "Scikit-image", "NumPy", "matplotlib"],
     },
