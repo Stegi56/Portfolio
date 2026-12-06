@@ -1,4 +1,5 @@
 import type { Education, Certification, Experience, Project, TechCategory } from "../typeDefs/profile";
+import faceMaskDetectionPhoto from "../assets/projects/face-mask-detection.png";
 
 export const profile = {
   brand: "STEGI56",
@@ -150,7 +151,7 @@ export const profile = {
     {
       name: "Face Mask Detector",
       description: "Built an OpenCV computer vision pipeline to select faces and highlight incorrect face mask usage.",
-      photo: { src: "demos/mask detection.png", width: 3069, height: 1732 },
+      photo: faceMaskDetectionPhoto,
       repo: "https://github.com/Stegi56/Face-Covering-Detection",
       tech: ["OpenCV", "Python", "Machine Learning", "Computer Vision", "Scikit-image", "NumPy", "matplotlib"],
     },
