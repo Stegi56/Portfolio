@@ -52,6 +52,18 @@ selectedViewports.forEach(({ name, width, height }) => {
       assertImmediatelyAtPageBottom();
     });
 
+    it("starts every experience highlight with a bold label, like the CV", () => {
+      cy.visit("/#experience");
+      cy.get("#experience li").should("have.length.greaterThan", 0).each(($highlight) => {
+        const label = $highlight.children("strong").first();
+        const labelWeight = Number(label[0].ownerDocument.defaultView!.getComputedStyle(label[0]).fontWeight);
+
+        expect(label.text(), "highlight label").to.match(/^\S.*:$/);
+        expect(labelWeight, `"${label.text()}" font weight`).to.be.at.least(600);
+        expect($highlight.text(), "label precedes the highlight text").to.match(new RegExp(`^${Cypress._.escapeRegExp(label.text())} \\S`));
+      });
+    });
+
     it("has usable links and a functioning copy control", () => {
       cy.visit("/");
       cy.get("a").each(($link) => {

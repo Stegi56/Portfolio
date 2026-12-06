@@ -27,11 +27,17 @@ export type Experience = {
   role: string;
   start: string; // "Mar 2022"
   end: string;   // "Present" or "Aug 2024"
-  bullets: string[];
+  bullets: ExperienceBullet[];
   tech: string[];
   link?: string;
   poster?: string;
   promotions?: Promotion[];
+};
+
+// Rendered like the CV: bold "label:" followed by plain text.
+export type ExperienceBullet = {
+  label: string;
+  text: string;
 };
 
 export type Promotion = {

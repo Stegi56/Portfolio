@@ -55,7 +55,11 @@ export default function ExperienceCard({ exp, allTech, toggleTech }: { exp: Expe
         <a className="btn glass nav-links text-white" href={publicPath(exp.poster)} target="_blank" rel="noreferrer">Poster</a>
       )}
       <ul style={{ margin: 0, paddingLeft: "18px", color: "var(--muted)" }}>
-        {exp.bullets.map((b, i) => <li key={i}>{b}</li>)}
+        {exp.bullets.map((bullet, i) => (
+          <li key={i}>
+            <strong>{bullet.label}:</strong> {bullet.text}
+          </li>
+        ))}
       </ul>
       <TechPills displayTech={exp.tech} allTech={allTech} toggleTech={toggleTech} />
     </motion.article>
