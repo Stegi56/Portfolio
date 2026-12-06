@@ -46,6 +46,18 @@ describe("static content and navigation regressions", () => {
 });
 
 describe("mobile refresh regressions", { viewportWidth: 412, viewportHeight: 924 }, () => {
+  it("reserves project photo space before lazy loading so scrolling targets stay put", () => {
+    cy.visit("/");
+    cy.get("#projects img[alt$=' demonstration']").should("have.length.greaterThan", 0).each(($photo) => {
+      const photo = $photo[0] as HTMLImageElement;
+      expect(photo.complete && photo.naturalWidth > 0, `${photo.alt} is still waiting to lazy load`).to.equal(false);
+      const bounds = photo.getBoundingClientRect();
+      const declaredRatio = Number(photo.getAttribute("height")) / Number(photo.getAttribute("width"));
+      expect(declaredRatio, `${photo.alt} declares its intrinsic size`).to.be.greaterThan(0);
+      expect(bounds.height, `${photo.alt} reserved height`).to.be.closeTo(bounds.width * declaredRatio, 1);
+    });
+  });
+
   it("reaches the contact section from a fresh mobile page", () => {
     const scrollPositions: number[] = [];
     cy.visit("/");

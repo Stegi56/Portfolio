@@ -47,10 +47,12 @@ export default function ProjectCard({ p, allTech, toggleTech}: { p: Project } & 
       {!!p.photo && (
         <img
           className=""
-          src={publicPath(p.photo)}
+          src={publicPath(p.photo.src)}
           alt={`${p.name} demonstration`}
-          width="100%"
-          loading="lazy" 
+          width={p.photo.width}
+          height={p.photo.height}
+          style={{ width: "100%", height: "auto" }}
+          loading="lazy"
           decoding="async"
         />
       )}

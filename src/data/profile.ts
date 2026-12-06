@@ -150,7 +150,7 @@ export const profile = {
     {
       name: "Face Mask Detector",
       description: "Built an OpenCV computer vision pipeline to select faces and highlight incorrect face mask usage.",
-      photo: "demos/mask detection.png",
+      photo: { src: "demos/mask detection.png", width: 3069, height: 1732 },
       repo: "https://github.com/Stegi56/Face-Covering-Detection",
       tech: ["OpenCV", "Python", "Machine Learning", "Computer Vision", "Scikit-image", "NumPy", "matplotlib"],
     },

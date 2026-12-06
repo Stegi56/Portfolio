@@ -14,6 +14,18 @@ export default defineConfig({
   },
   e2e: {
     baseUrl: "http://127.0.0.1:4173",
+    // Keep tests hermetic: the homepage's YouTube embeds and analytics delay the
+    // page `load` event on slow networks, making cy.visit time out at random.
+    // Blocked requests fail fast, and test runs no longer send analytics hits.
+    blockHosts: [
+      "*.youtube.com",
+      "*.youtube-nocookie.com",
+      "*.ytimg.com",
+      "*.googlevideo.com",
+      "*.googletagmanager.com",
+      "*.google-analytics.com",
+      "*.doubleclick.net",
+    ],
     supportFile: "cypress/support/e2e.ts",
     specPattern: "cypress/e2e/**/*.cy.ts",
     async setupNodeEvents(on, config) {
