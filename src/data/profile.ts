@@ -162,7 +162,7 @@ export const profile = {
       description: " Built a scalable web chat application, with AI message summary and translation features.",
       repo: "https://github.com/ChatEz-Project",
       embed: '<iframe src="https://www.youtube.com/embed/3TdlD8Ei-GY?si=RDEWMA05RiDoTTnR" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>',
-      tech: ["Node.js", "Express", "React", "Code Review", "TypeScript", "JavaScript", "CI/CD", "Firebase", "MongoDB", "GCP", "REST APIs", "AI"],
+      tech: ["Node.js", "Express", "React", "Code Review", "TypeScript", "JavaScript", "CI/CD", "Firebase", "MongoDB", "GCP", "REST APIs"],
     },
     {
       name: "Bob",
@@ -224,6 +224,7 @@ export const profile = {
     {
       title: "AI & Modeling",
       techList: [
+        "Agentic AI", "Claude Code", "Codex", "Antigravity", "T3 Code",
         "matplotlib", "OpenCV", "NumPy", "TensorFlow", "Pandas", "Scikit-image"
       ]
     },
