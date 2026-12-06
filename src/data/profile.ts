@@ -79,19 +79,20 @@ export const profile = {
     {
       company: "CGI",
       logo: "logos/CGI_2.png",
-      role: "Consultant Software Engineer — Level 3",
+      role: "Consultant Software Engineer — L3",
       start: "Jul 2025",
       end: "Present",
+      // Newest first, shown top to bottom.
       promotions: [
         {
-          from: "Level 1",
-          to: "Level 2",
-          date: "Sep 2026",
+          from: "L2",
+          to: "L3",
+          date: "Dec 2026",
         },
         {
-          from: "Level 2",
-          to: "Level 3",
-          date: "Dec 2026",
+          from: "L1",
+          to: "L2",
+          date: "Sep 2026",
         },
       ],
       bullets: [
