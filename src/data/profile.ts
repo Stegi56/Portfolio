@@ -117,7 +117,7 @@ export const profile = {
        { label: "DevOps", text: "Set up CI/CD, deployments, object storage and user management using GCP and AWS." },
        { label: "Client Communication", text: "Guided the project owner through engineering choices, trade-offs and costs, resulting in on-time delivery and a project now growing with around 20 testimonies." },
       ],
-      tech: ["aws", "GCP", "GitHub Actions", "Bunny.net", "React", "TypeScript", "JavaScript", "CI/CD", "REST APIs", "Next.js", "DynamoDB", "Agentic AI"],
+      tech: ["aws", "GCP", "GitHub Actions", "Bunny.net", "React", "TypeScript", "JavaScript", "CI/CD", "REST APIs", "Next.js", "DynamoDB", "Agentic AI", "Claude Code", "Codex", "Antigravity", "T3 Code"],
       link: "https://www.heisreal.today/",
     },
     {
