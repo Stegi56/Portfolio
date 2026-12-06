@@ -52,11 +52,19 @@ export type Project = {
   description: string;
   bullets?: string[];
   tech: string[];
-  photo?: string;
+  photo?: ProjectPhoto;
   video?: string;
   embed?: string;
   repo?: string;
   about?: string;
+};
+
+// The intrinsic pixel size lets the browser reserve the photo's space before it
+// loads, so lazy loading cannot shift the page (for example mid-scroll).
+export type ProjectPhoto = {
+  src: string;
+  width: number;
+  height: number;
 };
 
 export type TechCategory = {

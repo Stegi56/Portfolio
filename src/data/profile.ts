@@ -117,7 +117,7 @@ export const profile = {
        { label: "DevOps", text: "Set up CI/CD, deployments, object storage and user management using GCP and AWS." },
        { label: "Client Communication", text: "Guided the project owner through engineering choices, trade-offs and costs, resulting in on-time delivery and a project now growing with around 20 testimonies." },
       ],
-      tech: ["aws", "GCP", "GitHub Actions", "Bunny.net", "React", "TypeScript", "JavaScript", "CI/CD", "REST APIs", "Next.js", "DynamoDB", "Agentic AI"],
+      tech: ["aws", "GCP", "GitHub Actions", "Bunny.net", "React", "TypeScript", "JavaScript", "CI/CD", "REST APIs", "Next.js", "DynamoDB", "Agentic AI", "Claude Code", "Codex", "Antigravity", "T3 Code"],
       link: "https://www.heisreal.today/",
     },
     {
@@ -150,7 +150,7 @@ export const profile = {
     {
       name: "Face Mask Detector",
       description: "Built an OpenCV computer vision pipeline to select faces and highlight incorrect face mask usage.",
-      photo: "demos/mask detection.png",
+      photo: { src: "demos/mask detection.png", width: 3069, height: 1732 },
       repo: "https://github.com/Stegi56/Face-Covering-Detection",
       tech: ["OpenCV", "Python", "Machine Learning", "Computer Vision", "Scikit-image", "NumPy", "matplotlib"],
     },
