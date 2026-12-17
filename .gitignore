@@ -7,3 +7,5 @@
 /tsconfig.tsbuildinfo
 !/.github/workflows
 /.idea/
+# Downloaded test browsers.
+/.cache
