@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useLayoutEffect, useState} from "react";
 import Masonry from "react-masonry-css";
 import { motion } from "framer-motion";
 
@@ -202,10 +202,9 @@ export default function AppHome() {
 }
 
 function useStableHashScroll() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     let observer: ResizeObserver | undefined;
     let stopTimer: number | undefined;
-    let animationFrame: number | undefined;
 
     const alignWithHash = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
@@ -221,18 +220,13 @@ function useStableHashScroll() {
     const stabilizeHashPosition = () => {
       observer?.disconnect();
       window.clearTimeout(stopTimer);
-      if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
       if (!window.location.hash) return;
 
       alignWithHash();
-      animationFrame = requestAnimationFrame(alignWithHash);
 
       const page = document.getElementById("root");
       if (page) {
-        observer = new ResizeObserver(() => {
-          if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
-          animationFrame = requestAnimationFrame(alignWithHash);
-        });
+        observer = new ResizeObserver(alignWithHash);
         observer.observe(page);
       }
 
@@ -248,7 +242,6 @@ function useStableHashScroll() {
       window.removeEventListener("hashchange", stabilizeHashPosition);
       observer?.disconnect();
       window.clearTimeout(stopTimer);
-      if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
     };
   }, []);
 }
