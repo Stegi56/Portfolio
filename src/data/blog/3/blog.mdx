@@ -8,10 +8,10 @@ perspective on how attackers view systems I work on, and I did.
 
 ## CVEs
 
-First the big talk of the year. CVE vulnerability discovery an exploitation is on the rise exponentially, in some large 
+First the big talk of the year. CVE vulnerability discovery and exploitation is on the rise exponentially, in some large 
 systems it is simply unfeasible to address all CVEs or even filter and address only all critical + high CVEs.
 
-I spoke to companies like Maze and Semgrep who have novel approaches of prioritising CVEs in where they not only look at the
+I spoke to companies like Maze and Semgrep who have novel approaches to prioritising CVEs, where they not only look at the
 severity level but also system context and reachability analysis. (not sponsored)
 
 With AI we can apply context to CVEs and adjust priority based on what part of a system they apply to, eg if a critical CVE 
@@ -19,7 +19,7 @@ is that traffic can be downgraded from HTTPS to HTTP but the system is disconnec
 downgraded to a low. Or if there is additional context that the data on this connection is not sensitive or business critical 
 it might become a low.
 
-With reachability analysis we can also say, if the critical vulnerability in a upstream package is in a function that my 
+With reachability analysis we can also say, if the critical vulnerability in an upstream package is in a function that my 
 software does not use - then we can downgrade a critical to a medium.
 
 There are also two other categories for CVEs. KEV (Known Exploited Vulnerability) and EPSS 10 % (Exploit Prediction Scoring 
@@ -29,9 +29,9 @@ I recommend taking a look at this site [zerodayclock.com](https://zerodayclock.c
 
 ## AI assisted hacking
 
-The next thing interesting thing was AI assisted hacking.
+The next interesting thing was AI assisted hacking.
 
-I witnessed a demo of malware that had it's payload be based almost entirely on prompts.
+I witnessed a demo of malware that had its payload be based almost entirely on prompts.
 
 <img
   src="/blog/3/Figure 1.jpg"
@@ -53,7 +53,7 @@ I witnessed a demo of malware that had it's payload be based almost entirely on 
 
 
 This is the entire malware script, yes this is all of it. It scouts your system for important files, encrypts them, sends
-them to the attacker and then shows a ransom message specific to the victims context based on what files they had.
+them to the attacker and then shows a ransom message specific to the victim's context based on what files they had.
 
 <img
   src="/blog/3/Figure 3.jpg"
@@ -82,10 +82,10 @@ This was not just a POC but a real example of a set up to search for vulnerabili
 then report them to relevant authorities. I would be keen to set up this type of workflow for my own systems to
 test them.
 
-### Can we trust Chinese and obliterated models?
+### Can we trust Chinese and abliterated models?
 
-With security research frontier models from OpenAI and Anthropic refuse many security questions, the work around
-hackers and researchers have been using it to obliterate models or use ones from China.
+For security research, frontier models from OpenAI and Anthropic refuse many security questions, so the workaround
+hackers and researchers have been using is to abliterate models or use ones from China.
 
 There is a concern here, can we trust China and how they have trained them - we have already seen how their
 models respond to political questions around Taiwan for example, could the models behave differently if they detect
@@ -93,7 +93,7 @@ they are working on a western government system?
 
 For now there has not been any evidence.
 
-While the models are "open weights", not one is actually able to read what the weights are other than have access
+While the models are "open weights", no one is actually able to read what the weights are; they only have access
 to retrain them and modify models to their needs.
 
 It is theoretically possible to do, as in a presentation a trigger was trained into a model to behave differently
@@ -111,14 +111,14 @@ it does anything funky. If not then you have higher trust.
   style={{ width:"100%"}}
 />
 
-It was also impressive that retraining, back-dooring and obliteration does not significantly impact performance metrics so they can be
+It was also impressive that retraining, back-dooring and abliteration do not significantly impact performance metrics so they can be
 trusted in a technical sense.
 
 But at the moment there is no way to prove a model as trustworthy in different contexts other than trying to disprove it.
 
 There were interesting physical demos too.
 
-One from the university of Bristol for industrial systems, demoing all the different ways they were able to brake
+One from the University of Bristol for industrial systems, demoing all the different ways they were able to break
 hardware controllers. One method on older controllers was just doing a simple read-only network scan, this caused one
 controller to crash and this type is used in factories today.
 
@@ -137,7 +137,7 @@ I plan to read this.
 
 <img
   src="/blog/3/Figure 6.jpg"
-  alt="examples of hacking prompts within the payload"
+  alt="car hacking demo rig: a ripped out Peugeot engine bay, dashboard and wiring mounted on boards"
   className="mt-0 mb-3"
   loading="lazy" 
   decoding="async"
