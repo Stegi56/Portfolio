@@ -1,60 +1,96 @@
-# Compatibility decisions and proposals
+# Compatibility and performance
 
-**Status: the performance budget, Safari exclusion and estimated browser-version floors below are adopted decisions. Test execution and compatibility must be verified separately.**
+The rules are in the root `AGENTS.md`. The fixed numbers are in `performance-budget.json` and the pinned browser
+builds are in `test-browsers.json`. This file explains those rules, how to measure the budget, and what the tests
+do not yet cover.
 
-## Required performance floor
+## Performance budget
 
-As of 12 September 2026, use **Lighthouse BenchmarkIndex 264** as this project's estimated fifth-percentile phone CPU floor. Fixed metrics live in [`performance-budget.json`](../performance-budget.json). Higher scores indicate faster performance.
+BenchmarkIndex 264 is the score of Chrome DevTools' low-tier mobile calibration preset
+([source](https://chromium.googlesource.com/devtools/devtools-frontend/+/HEAD/front_end/panels/mobile_throttling/CalibrationController.ts)).
+It stands in for a fifth-percentile phone because it can be reproduced on any development machine. It is an
+estimate, not a measured share of real phones, so keep the number fixed until the owner reviews it, even if
+DevTools changes its preset. Higher scores mean faster devices.
 
-This is an engineering estimate, not a measured percentile of active phones. The anchor is [Chrome DevTools' low-tier calibration score](https://chromium.googlesource.com/devtools/devtools-frontend/+/HEAD/front_end/panels/mobile_throttling/CalibrationController.ts), which uses 264. That source does not establish a population percentile. We adopt its low-tier reference as a practical planning proxy because it can be reproduced across development machines. Phone age, RAM capacity and advertised CPU frequency cannot provide an equivalent JavaScript speed target. Confidence in the fifth-percentile interpretation is low. Keep the number fixed until an explicitly reviewed policy change rather than silently following upstream changes.
+The task limit covers all synchronous work the application causes on the main thread: initialization,
+hydration, event handlers and their microtasks, animation callbacks, resize handling, cleanup, framework and
+dependency work done for the application, and any layout or paint that application code forces. An animation or
+network request may last many frames; only each blocking piece of work has to fit the limit. The 10 ms
+per-frame target leaves the rest of the frame for the browser to render
+([rendering performance](https://web.dev/articles/rendering-performance)).
 
-At this floor, **no application-owned synchronous main-thread task may exceed 1000 / 60 ms (approximately 16.67 ms)**. Initialization, hydration, event handlers, their microtask checkpoints, animation callbacks, resize handling and cleanup count. Framework/dependency work serving the application also counts. Several short tasks can exhaust a frame: target at most **10 ms of combined application work per frame**, leaving rendering headroom. This target does not replace the hard task limit. [Rendering guidance](https://web.dev/articles/rendering-performance) explains why JavaScript cannot consume the entire frame budget.
+To meet the budget, first remove repeated work and allocation, then split expensive work where the behaviour
+allows it. Keep the artwork, density, motion and interactions as they are; lowering quality or loosening a
+threshold does not meet the budget.
 
-An animation or asynchronous operation can span many frames; its individual blocking work must meet the budget. Network waiting and total animation duration need not fit inside one frame. Synchronous layout or paint caused by application code counts in the task. Browser scheduling, GPU completion and display presentation affect visible smoothness too: passing CPU timings alone does not prove uninterrupted 60 fps.
+## Measuring the budget
 
-Preserve artwork, density, motion feel and interactions. Reduce repeated work and allocation before adding complexity; split expensive work where behavior permits. Do not meet the budget by lowering quality or weakening thresholds. Less CPU work benefits faster phones too, although energy savings and FPS improvements require separate measurement.
+The tests check behaviour, not timing. Passing tests do not show that the budget is met. Calibrated measurement
+at BenchmarkIndex 264 has not been done, so report the budget as unverified until it is.
 
-## Suggested verification procedure and current status
+1. Build and serve the static site. Use a foreground Chrome tab on a quiet machine at 375×812, 768×1024 and
+   1440×900. Record the browser version, host hardware, viewport and device pixel ratio.
+2. Calibrate CPU throttling to BenchmarkIndex 264 with DevTools' low-tier mobile preset, after checking that the
+   preset still targets 264. Record the score reached and the multiplier. A fixed 4× or 6× slowdown gives
+   different results on different machines, so do not use one instead
+   ([calibration guidance](https://developer.chrome.com/blog/devtools-grounded-real-world)).
+3. Record a trace of each scenario three times, for at least 10 seconds where it applies: cold load, idle
+   animation, continuous pointer movement, touch and re-entry recovery, scrolling, orientation and viewport
+   changes, reduced motion, navigation, and cleanup. Include the first interaction and first frame.
+4. Read the longest application task and the application work per frame. One task over the limit fails the
+   scenario; an average does not hide it. If you suspect the recording itself caused it, record again and keep
+   the explanation. Report missed frames separately from JavaScript time.
 
-1. Build and locally serve the production static application. Use a foreground Chrome tab on a quiet machine at all three required viewport sizes. Record browser version, host hardware, viewport and device pixel ratio.
-2. Calibrate throttling to BenchmarkIndex 264 using DevTools' low-tier mobile preset. Confirm the installed DevTools still targets 264; otherwise calibrate explicitly against the stored score. Record achieved score and multiplier. A score within 10 points is the cited implementation's calibration tolerance, not a population confidence interval. A generic 4x or 6x slowdown is not equivalent across machines. See [DevTools calibration guidance](https://developer.chrome.com/blog/devtools-grounded-real-world).
-3. Trace cold initialization, idle animation, continuous pointer movement, touch/re-entry recovery, scrolling, orientation/viewport changes, reduced motion, navigation and cleanup. Include first interaction and first frame, not only warmed-up rendering. Repeat scenarios three times, for at least 10 seconds where applicable.
-4. Inspect the maximum application task duration and combined application work per frame. Any observed task over the stored maximum fails that scenario; averages or percentiles cannot hide it. Investigate instrumentation overhead or external interference with a fresh recording and retain the explanation rather than retrying until green. Report missed frames separately from JavaScript duration.
+An automated timing check belongs in its own calibrated CI job with a fixed runner and browser, apart from the
+parallel test jobs, because shared runners make tight timings noisy. Measure through browser traces and the
+existing interfaces, not a custom benchmark.
 
-The JSON records requirements; it is **not an automated timing gate**. Existing tests check correctness and motion behavior. The refactor's uncalibrated desktop/4x measurements do not establish compliance with this new floor. Calibrated maximum-task acceptance remains **unverified**. A passing correctness suite is not a performance pass.
+## Browsers
 
-Future automated timing checks should use a dedicated calibrated job, separate from parallel correctness workers, with a stable runner/browser and recorded calibration. Fail or invalidate runs when the target cannot be reached. Shared-runner contention makes tight timing tests noisy. Measure application work through existing interfaces and browser traces; avoid a custom benchmark framework merely to assert constants.
+Safari is out of scope because it cannot run on the Windows development machines or the Linux CI runners. Do not
+block Safari visitors or add browser detection because of this. Testing a WebKit build on Windows or Linux does
+not test the Safari app or iOS, so do not describe it as Safari coverage. Whether to add experimental WebKit tests
+is open in the [WebKit coverage issue (#2)](https://github.com/Stegi56/Portfolio/issues/2).
 
-## Browser compatibility
+The browser floors come from identifiable numeric-version usage in
+[StatCounter data](https://gs.statcounter.com/browser-version-market-share/desktop/worldwide/), normalised within
+each browser family. They are planning targets, not a statistical guarantee: rounded shares and unversioned
+entries limit the evidence ([methodology](https://gs.statcounter.com/faq)). Firefox 115 is the older end of an
+estimated 115 to 120 range.
 
-Safari is **not supported by this project**. Apple discontinued Safari for Windows and does not provide Safari for Linux. Our Windows development and Linux CI environments therefore cannot run current branded Safari locally. This is a project support decision, not a claim that Safari cannot work or cannot be automated on Apple platforms. Do not block Safari visitors or introduce browser detection because of this policy. [Apple platform availability](https://support.apple.com/en-ca/102665).
+Chrome 109 is below Next.js's documented Chrome 111 minimum
+([Next.js supported browsers](https://nextjs.org/docs/app/getting-started/installation#supported-browsers)).
+Passing tests show how the site behaves there; do not describe it as framework support. A mobile viewport in a
+desktop browser does not test a mobile browser.
 
-WebKit coverage is deferred to [issue #2: evaluate experimental WebKit coverage and browser-test tooling](https://github.com/Stegi56/Portfolio/issues/2). Cypress labels its WebKit integration experimental and uses Playwright WebKit underneath. WebKit is Safari's engine, but testing a WebKit build on Windows/Linux does not verify the Safari application, a particular iOS release, or native Apple-platform behavior. The issue covers dependencies, known runner limitations, existing Chrome-specific tests and a comparison with Playwright. No WebKit testing or Safari support is implied by the current suite. [Cypress WebKit documentation](https://docs.cypress.io/app/references/launching-browsers#webkit-experimental).
-
-The estimated bottom-5% browser-version floors evaluated on **12 September 2026** are **Chrome 109, Firefox 115 and Edge 120**. Firefox 115 selects the older end of the estimated 115-120 range. The default browser test targets are **Chrome 109, Firefox 115 and Edge 120**, with exact platform-specific binaries in [`test-browsers.json`](../test-browsers.json). Firefox 115 launches with the selected compatible test runner, so no Firefox-version exception is currently needed. If a future runner cannot launch the estimated Firefox floor, use the oldest launchable version and try consecutive majors upward until launch succeeds; application test failures do not justify increasing the version. Re-evaluate on **12 March 2027**, six months later: [review issue #3](https://github.com/Stegi56/Portfolio/issues/3).
-
-These estimates come from August 2026 identifiable numeric-version usage, normalized within each browser family. They are not fifth percentiles of unique people or phones: rounded shares, unknown/unversioned entries and platform classification limit the evidence. Treat them as fixed planning targets until the review, not a statistical 95% guarantee. [Usage source](https://gs.statcounter.com/browser-version-market-share/desktop/worldwide/#monthly-202608-202608-bar), [methodology](https://gs.statcounter.com/faq).
-
-The targets apply to browser tests; pure motion tests continue to run in Node. Browser binaries must match the configured version rather than silently selecting a newer installed browser. A mobile viewport does not establish native mobile-browser coverage. Current Cypress releases support recent browsers; the selected legacy runner therefore requires explicit verification for these targets rather than an upstream support claim. Chrome 109 is also below the framework's documented Chrome 111 floor: passing application tests is needed to evaluate actual behavior, and framework support must not be claimed for it. [Cypress version support](https://docs.cypress.io/app/references/launching-browsers#browser-versions-supported), [Next.js support](https://nextjs.org/docs/app/getting-started/installation#supported-browsers).
-
-The browser floor takes precedence over Baseline feature guidance. A feature meeting Baseline may still be unavailable in an older supported version; check the actual floor before adopting it. [Vite's Baseline policy](https://vite.dev/guide/build) is useful reference material, not this project's browser promise.
-
-Basic content display when JavaScript is unavailable or fails is a backlog investigation in [issue #1](https://github.com/Stegi56/Portfolio/issues/1). A basic support tier or visual fallback has not been adopted. Preserve current appearance and motion until a separate proposal is approved.
-
-GOV.UK's explicit browser coverage and usable-content principles inform the discussion, but its full operating-system/browser matrix is not adopted here. [GOV.UK compatibility guidance](https://www.gov.uk/service-manual/technology/designing-for-different-browsers-and-devices).
+The site does not yet have a basic version for when JavaScript fails or is turned off. That is open in the
+[no-JavaScript fallback issue (#1)](https://github.com/Stegi56/Portfolio/issues/1). Keep the current appearance
+and motion until the owner approves a fallback.
 
 ## Test toolchain and coverage
 
-The browser defaults require **Cypress 14.5.4** and **TypeScript 5.9.2**, explicit exceptions to the dependency freshness rule. Cypress 16's own interface failed on Chrome 109 before the app loaded (`Promise.withResolvers` unavailable). Cypress 14's loader requires the JavaScript compiler API absent from TypeScript 7, and its preprocessor uses compiler options rejected by TypeScript 6. The pinned pair keeps one runner/compiler without altering application behavior to accommodate test tooling. Re-evaluate these exceptions in [issue #3](https://github.com/Stegi56/Portfolio/issues/3).
+Cypress 14.5.4 and TypeScript 5.9.2 are pinned because newer versions fail before any test runs on the browser
+floors:
 
-Chrome 109 uses its unified headless mode (`--headless=new`). Cypress 14 otherwise selects the older headless implementation, where the embedded application's smooth scrolling failed during local validation. The original contact navigation assertions remain in place. [Headless mode availability](https://www.selenium.dev/blog/2023/headless-is-going-away/).
+- Cypress 16's own interface fails on Chrome 109 before the site loads, because Chrome 109 lacks
+  `Promise.withResolvers`.
+- Cypress 14's loader needs the compiler API that TypeScript 7 removed, and its preprocessor passes options that
+  TypeScript 6 rejects.
 
-**Edge remains unvalidated:** on the evaluated Windows machine, the genuine Edge 120.0.2210.121 executable crashes before application tests in its default headless mode (`0xC0000005`). Its old headless mode starts but does not create the initial page Cypress requires. The configured Edge floor is retained; local `npm test` still reports this failure. Linux Edge execution remains unverified. This is a test-launch failure, not evidence of an application assertion failure or authorization to raise the Edge version.
+Chrome 109 runs with `--headless=new`. In the older headless mode Cypress 14 picks by default, smooth scrolling in
+the embedded site fails.
 
-Under the user-approved temporary exception tracked in [issue #4](https://github.com/Stegi56/Portfolio/issues/4), CI runs Edge's Cypress step but permits that step to fail, with an explicit warning. Browser provisioning, Chrome, Firefox, unit tests, build and other setup remain blocking. Remove the allowance and warning when pinned Edge passes all 36 checks and three-size visual inspection. The exception is linked at its workflow definition and does not make Edge supported by verified evidence.
+Edge 120 does not run yet. On the Windows test machine its default headless mode crashes with `0xC0000005` before
+any test, and its old headless mode starts without the page Cypress needs. Linux Edge has not been tried. This is
+a launch failure, not a failing test, and it does not justify raising the Edge version. Remove the CI allowance
+for Edge in the [Edge launch issue (#4)](https://github.com/Stegi56/Portfolio/issues/4) once pinned Edge passes
+the full browser suite and the three-size visual check.
 
-All shared browser tests run against each pinned browser. Two native touch/media checks use Chromium's debugging protocol and run on Chrome and Edge; Firefox reports these two explicitly as pending. Firefox's shared synthetic input and lifecycle checks do not establish equivalent native touch/media coverage. The runner validates actual browser product and version before testing; passing a newer system browser cannot satisfy these defaults.
+Firefox runs every shared test except two native touch and media checks, which need Chromium's debugging protocol
+and are marked pending. The shared synthetic input checks do not replace them.
 
-Firefox 115's Windows headless screenshots currently omit the glass navigation's backdrop blur. Its headless mode disables hardware acceleration, but that alone does not establish the cause of this discrepancy. Passing layout and interaction checks does not establish full visual fidelity for this effect; keep this limitation explicit rather than changing application styling or forcing graphics preferences to obtain a passing screenshot. [Firefox 115 graphics initialization](https://github.com/mozilla/gecko-dev/blob/esr115/gfx/thebes/gfxPlatform.cpp).
+Firefox 115's Windows headless screenshots leave out the navigation bar's backdrop blur. The cause is not known.
+Report it as a limitation; do not change the site's styling or the graphics settings to get a matching
+screenshot ([Firefox 115 graphics setup](https://github.com/mozilla/gecko-dev/blob/esr115/gfx/thebes/gfxPlatform.cpp)).
 
-Browser downloads are isolated under the ignored `.cache/test-browsers` directory and verified against stored SHA256 hashes. Linux Chrome 109 is extracted from a digest-pinned official Cypress browser image because its old package is no longer directly served by Google. Windows and Linux use different patch builds within Chrome 109, recorded in the manifest. Local Windows runs do not by themselves verify Linux CI execution. Browser tests do not establish compliance with the separately recorded calibrated CPU timing budget.
+Local runs of the pinned browsers have been on Windows only; they do not show that the Linux CI jobs pass.
