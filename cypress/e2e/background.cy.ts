@@ -8,8 +8,12 @@ describe("background frame response", () => {
   beforeEach(() => {
     cy.viewport(375, 812);
     cy.visit("/", { onBeforeLoad(win) { frames = controlFrames(win); } });
-    cy.get("canvas").then(() => frames.step(0));
-    cy.get("canvas").should("have.attr", "data-low-poly-cols", "10");
+    // Fast loads can reach this before the background mounts or lays out, so keep
+    // stepping zero-length frames (no motion) until it reports the mobile grid.
+    cy.get("canvas").should(($canvas) => {
+      frames.step(0);
+      expect($canvas).to.have.attr("data-low-poly-cols", "10");
+    });
   });
 
   it("tracks scrolling throughout a 200ms touch gap and stops following on release", () => {
@@ -208,8 +212,12 @@ describe("mobile toolbar scroll regressions", { viewportWidth: 375, viewportHeig
 
   beforeEach(() => {
     cy.visit("/", { onBeforeLoad(win) { frames = controlFrames(win); } });
-    cy.get("canvas").then(() => frames.step(0));
-    cy.get("canvas").should("have.attr", "data-low-poly-cols", "10");
+    // Fast loads can reach this before the background mounts or lays out, so keep
+    // stepping zero-length frames (no motion) until it reports the mobile grid.
+    cy.get("canvas").should(($canvas) => {
+      frames.step(0);
+      expect($canvas).to.have.attr("data-low-poly-cols", "10");
+    });
     cy.window().then((win) => {
       frames.step(0);
       win.document.body.dispatchEvent(new win.TouchEvent("touchstart", {
